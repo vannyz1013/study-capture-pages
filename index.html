@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Study Capture</title>
   <meta name="theme-color" content="#fff8e7" />
@@ -12,8 +14,8 @@
   <link rel="manifest" href="/study-capture-pages/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/study-capture-pages/icons/icon-180.png" />
   <link rel="icon" type="image/png" href="/study-capture-pages/icons/icon-192.png" />
-  <script type="module" crossorigin src="/study-capture-pages/assets/index-BBB_-W9T.js"></script>
-  <link rel="stylesheet" crossorigin href="/study-capture-pages/assets/index-9MZVk5_7.css">
+  <script type="module" crossorigin src="/study-capture-pages/assets/index-CyZAUaqe.js"></script>
+  <link rel="stylesheet" crossorigin href="/study-capture-pages/assets/index-DoqEfM3_.css">
 </head>
 <body>
   <!-- The form is plain HTML so the text box is on screen (and focused) before any script has loaded. -->
@@ -25,6 +27,11 @@
       <button id="start-lecture" class="text-link" type="button">Start Lecture</button>
       <button id="continue-lecture" class="text-link" type="button" hidden>Continue Lecture</button>
       <button id="open-lectures" class="text-link" type="button">Lecture Sessions</button>
+      <button id="open-saved" class="text-link saved-nav" type="button">
+        <svg class="saved-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>Saved
+      </button>
     </nav>
 
     <div class="chips" id="chips" role="radiogroup" aria-label="Type"></div>
@@ -47,9 +54,32 @@
     <section class="recent" aria-label="Saved on this phone">
       <h2>Saved on this phone</h2>
       <ol id="recent"></ol>
-      <button id="recently-deleted" class="text-link" type="button" hidden>Recently Deleted</button>
     </section>
   </main>
+  <main id="saved-screen" class="lecture-page saved-page" hidden aria-labelledby="saved-heading">
+    <button class="text-link lecture-back" type="button" data-lecture-screen="capture">‹ Quick Capture</button>
+    <h1 id="saved-heading">Saved</h1>
+    <p class="lecture-intro">Everything you have saved, kept on this device. Works offline.</p>
+    <div class="saved-controls">
+      <input id="saved-search" class="saved-field saved-search" type="search" placeholder="Search saved items"
+             aria-label="Search saved items" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+      <select id="saved-type" class="saved-field" aria-label="Filter by type">
+        <option value="">All types</option>
+      </select>
+      <select id="saved-sort" class="saved-field" aria-label="Sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+    <p id="saved-count" class="saved-count" aria-live="polite"></p>
+    <p id="saved-feedback" class="lecture-feedback" role="status" aria-live="polite"></p>
+    <ol id="saved-list" class="saved-list" aria-label="Saved items" aria-busy="true"></ol>
+    <div id="saved-empty" class="saved-empty" hidden>
+      <p id="saved-empty-text">Nothing saved yet.</p>
+      <button class="text-link" type="button" data-lecture-screen="capture">Go to Quick Capture</button>
+    </div>
+  </main>
+
   <main id="lecture-start-screen" class="lecture-page" hidden>
     <button class="text-link lecture-back" type="button" data-lecture-screen="capture">‹ Quick Capture</button>
     <h1>Start Lecture</h1>
@@ -140,6 +170,18 @@
         <button id="lecture-edit-save" class="lecture-primary" type="submit">Save</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="confirm-delete-dialog" class="lecture-edit-dialog confirm-dialog" role="alertdialog"
+          aria-labelledby="confirm-delete-heading" aria-describedby="confirm-delete-text">
+    <div class="confirm-body">
+      <h2 id="confirm-delete-heading">Delete Saved Item?</h2>
+      <p id="confirm-delete-text">This action will permanently delete this item. This cannot be undone.</p>
+      <footer class="lecture-edit-actions">
+        <button id="confirm-delete-cancel" class="lecture-secondary" type="button">Cancel</button>
+        <button id="confirm-delete-accept" class="lecture-primary danger-primary" type="button">Delete Permanently</button>
+      </footer>
+    </div>
   </dialog>
 
   <dialog id="note-sheet" class="note-sheet" aria-labelledby="sheet-title">
